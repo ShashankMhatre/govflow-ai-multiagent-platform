@@ -1,0 +1,71 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: govflow-api
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: govflow-api
+  template:
+    metadata:
+      labels:
+        app: govflow-api
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: api
+          # Replace with the operator's verified registry image digest before applying.
+          image: registry.example.invalid/govflow-ai:0.1.0
+          ports:
+            - containerPort: 8080
+          envFrom:
+            - secretRef:
+                name: govflow-runtime
+          env:
+            - name: GOVFLOW_AUTH_MODE
+              value: oidc
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: "1"
+              memory: 512Mi
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+          volumeMounts:
+            - name: temp
+              mountPath: /tmp
+      volumes:
+        - name: temp
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: govflow-api
+spec:
+  type: ClusterIP
+  selector:
+    app: govflow-api
+  ports:
+    - port: 8080
+      targetPort: 8080
