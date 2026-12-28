@@ -1,0 +1,61 @@
+name: Quality and security gates
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install '.[dev,storage,mcp-demo]'
+      - name: Lint
+        run: ruff check govflow tests tools --select E9,F63,F7,F82
+      - name: Unit and API tests
+        run: pytest -q --cov=govflow --cov-report=xml
+      - name: Offline benchmark
+        run: python tools/run_demo.py
+      - name: Read-only MCP protocol smoke test
+        run: python tools/check_mcp.py
+      - name: Static security analysis
+        run: bandit -r govflow -ll -ii
+      - name: Dependency audit
+        run: pip-audit
+      - name: Upload evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: quality-evidence
+          path: |
+            coverage.xml
+            artifacts/demo-report.json
+          if-no-files-found: warn
+      - name: SonarQube scan (when configured, trusted main only)
+        if: github.event_name != 'pull_request' && vars.SONAR_HOST_URL != ''
+        uses: SonarSource/sonarqube-scan-action@v5
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_HOST_URL: ${{ vars.SONAR_HOST_URL }}
+        with:
+          args: -Dsonar.qualitygate.wait=true
+  container:
+    runs-on: ubuntu-latest
+    needs: quality
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t govflow-ai:ci .
+      - name: Run image smoke test
+        run: |
+          docker run -d --name govflow-ci -p 127.0.0.1:8080:8080 govflow-ai:ci
+          trap 'docker logs govflow-ci; docker rm -f govflow-ci' EXIT
+          for i in {1..20}; do
+            if curl --fail --silent http://127.0.0.1:8080/health; then exit 0; fi
+            sleep 2
+          done
+          exit 1
