@@ -1,0 +1,7 @@
+{
+  "scenario": "fictional-digital-permits",
+  "stories": ["submit", "review", "track"],
+  "routes": ["POST /permits", "GET /permits/{permit_id}", "POST /permits/{permit_id}/review"],
+  "controls": ["authentication", "authorization", "ownership", "separation_of_duties"],
+  "test_cases": ["submit", "track", "review", "unauthenticated", "cross_owner_denied", "self_review_denied"]
+}
