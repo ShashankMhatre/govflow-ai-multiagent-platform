@@ -1,0 +1,95 @@
+{
+  "executed_at": "2026-12-28T16:21:10.004300+00:00",
+  "provider": "demo",
+  "state": "approved",
+  "benchmark": {
+    "checks": [
+      {
+        "category": "stories",
+        "expected": "submit",
+        "passed": true
+      },
+      {
+        "category": "stories",
+        "expected": "review",
+        "passed": true
+      },
+      {
+        "category": "stories",
+        "expected": "track",
+        "passed": true
+      },
+      {
+        "category": "routes",
+        "expected": "POST /permits",
+        "passed": true
+      },
+      {
+        "category": "routes",
+        "expected": "GET /permits/{permit_id}",
+        "passed": true
+      },
+      {
+        "category": "routes",
+        "expected": "POST /permits/{permit_id}/review",
+        "passed": true
+      },
+      {
+        "category": "controls",
+        "expected": "authentication",
+        "passed": true
+      },
+      {
+        "category": "controls",
+        "expected": "authorization",
+        "passed": true
+      },
+      {
+        "category": "controls",
+        "expected": "ownership",
+        "passed": true
+      },
+      {
+        "category": "controls",
+        "expected": "separation_of_duties",
+        "passed": true
+      },
+      {
+        "category": "test_cases",
+        "expected": "submit",
+        "passed": true
+      },
+      {
+        "category": "test_cases",
+        "expected": "track",
+        "passed": true
+      },
+      {
+        "category": "test_cases",
+        "expected": "review",
+        "passed": true
+      },
+      {
+        "category": "test_cases",
+        "expected": "unauthenticated",
+        "passed": true
+      },
+      {
+        "category": "test_cases",
+        "expected": "cross_owner_denied",
+        "passed": true
+      },
+      {
+        "category": "test_cases",
+        "expected": "self_review_denied",
+        "passed": true
+      }
+    ],
+    "passed": 16,
+    "total": 16,
+    "score": 1.0,
+    "gate_passed": true,
+    "scope": "Golden artifact coverage, not semantic correctness or real test execution"
+  },
+  "note": "Deterministic offline demo only. No live model or deployment validation."
+}
